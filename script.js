@@ -5,9 +5,8 @@
 // =========================================================================
 const WEB3FORMS_ACCESS_KEY = "";
 
-// Optional: Put your 10-digit Indian phone number with country code (e.g. "919876543210")
-// so clicking the WhatsApp button opens directly into your chat! Leave "" to let her pick your contact.
-const YOUR_WHATSAPP_NUMBER = "8104449391";
+// Put your 12-digit WhatsApp number (91 + 10-digit number, e.g. "919103339391")
+const YOUR_WHATSAPP_NUMBER = "919103339391";
 
 const canvas = document.getElementById("fx-canvas");
 const ctx = canvas ? canvas.getContext("2d") : null;
@@ -23,11 +22,20 @@ const selectedPlan = document.getElementById("selected-plan");
 const selectedCraving = document.getElementById("selected-craving");
 const selectedTime = document.getElementById("selected-time");
 const selectedPerk = document.getElementById("selected-perk");
+const selectedCuteness = document.getElementById("selected-cuteness");
 const customTimeWrap = document.getElementById("custom-time-wrap");
 const customTimeInput = document.getElementById("custom-time-input");
+const cuteSlider = document.getElementById("cute-slider");
+const cuteEmoji = document.getElementById("cute-emoji");
+const cutePercent = document.getElementById("cute-percent");
+const cuteCaption = document.getElementById("cute-caption");
 const suggestion = document.getElementById("suggestion");
-const submitButton = document.getElementById("submit-button");
-const selectionHint = document.getElementById("selection-hint");
+const termThaklo = document.getElementById("term-thaklo");
+const termKiss = document.getElementById("term-kiss");
+const fingerprintBtn = document.getElementById("fingerprint-btn");
+const ringFill = document.getElementById("ring-fill");
+const fpIcon = document.getElementById("fp-icon");
+const fpLabel = document.getElementById("fp-label");
 const dateForm = document.getElementById("date-form");
 const lockinModal = document.getElementById("lockin-modal");
 const whatsappShareBtn = document.getElementById("whatsapp-share");
@@ -171,7 +179,7 @@ function launchFloatingHearts() {
   startAnimation();
 }
 
-// EFFECT 2 (When clicking Lock In): Radial Golden Starlight & Sparkle Burst
+// EFFECT 2 (When sealing with a kiss): Radial Golden Starlight & Sparkle Burst
 function launchSparkleBurst() {
   const cx = window.innerWidth / 2;
   const cy = window.innerHeight / 2;
@@ -228,6 +236,30 @@ function launchSideCannons() {
         decay: 0.009
       });
     }
+  }
+  startAnimation();
+}
+
+// Mini sparkle trail when dragging the Cuteness Slider
+function spawnMiniSparkle(x, y) {
+  const colors = ["#ffd166", "#ff758f", "#ffb3c6"];
+  for (let i = 0; i < 3; i++) {
+    activeParticles.push({
+      x: x + (Math.random() - 0.5) * 20,
+      y: y + (Math.random() - 0.5) * 10,
+      vx: (Math.random() - 0.5) * 2,
+      vy: -(1.5 + Math.random() * 2),
+      gravity: 0.02,
+      sway: 0.5,
+      wobble: Math.random() * 5,
+      size: 9 + Math.random() * 6,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      shape: i % 2 === 0 ? "star" : "heart",
+      rotation: Math.random() * 360,
+      vRot: (Math.random() - 0.5) * 10,
+      alpha: 1,
+      decay: 0.025
+    });
   }
   startAnimation();
 }
@@ -310,7 +342,7 @@ choiceButtons.forEach(button => {
     choiceButtons.forEach(item => item.classList.remove("selected"));
     button.classList.add("selected");
     selectedPlan.value = button.dataset.choice;
-    updateSubmit();
+    updateSubmitState();
   });
 });
 
@@ -363,27 +395,171 @@ document.querySelectorAll("#perk-pills .perk-btn").forEach(btn => {
   });
 });
 
-suggestion.addEventListener("input", updateSubmit);
+// =========================================================================
+// HOW CUTE AM I FEELING TODAY? SLIDER
+// =========================================================================
+const cuteTiers = [
+  { max: 20, emoji: "😴", label: "Just woke up & still cute" },
+  { max: 45, emoji: "🥺", label: "Cozy & needy mode" },
+  { max: 70, emoji: "😊", label: "Pretty & ready for food" },
+  { max: 90, emoji: "💃", label: "Extra gorgeous today" },
+  { max: 100, emoji: "🥰", label: "Main character energy — dangerously cute today ✨" }
+];
 
-function updateSubmit() {
-  const hasChoice = selectedPlan.value.trim().length > 0;
-  const hasSuggestion = suggestion.value.trim().length > 0;
-  submitButton.disabled = !(hasChoice || hasSuggestion);
-  selectionHint.textContent = hasChoice || hasSuggestion
-    ? "Looking good! Lock it in whenever you're ready 💌"
-    : "Pick a main option (or write your idea) to unlock!";
+if (cuteSlider) {
+  cuteSlider.addEventListener("input", () => {
+    const val = parseInt(cuteSlider.value, 10);
+    const tier = cuteTiers.find(t => val <= t.max) || cuteTiers[cuteTiers.length - 1];
+    cuteEmoji.textContent = tier.emoji;
+    cutePercent.textContent = `${val}%`;
+    cuteCaption.textContent = tier.label;
+    selectedCuteness.value = `${val}% — ${tier.label}`;
+
+    const rect = cuteSlider.getBoundingClientRect();
+    const thumbX = rect.left + (rect.width * val) / 100;
+    spawnMiniSparkle(thumbX, rect.top);
+  });
 }
 
-// Show Permanent Official Saturday Pass + Effect 3 (Twin Side Cannons)
+// =========================================================================
+// VALIDATION: PLAN + BOTH TERMS CHECKBOXES REQUIRED TO UNLOCK SEAL
+// =========================================================================
+suggestion.addEventListener("input", updateSubmitState);
+if (termThaklo) termThaklo.addEventListener("change", updateSubmitState);
+if (termKiss) termKiss.addEventListener("change", updateSubmitState);
+
+function updateSubmitState() {
+  const hasChoice = selectedPlan.value.trim().length > 0 || suggestion.value.trim().length > 0;
+  const agreedTerms = termThaklo && termThaklo.checked && termKiss && termKiss.checked;
+  const isReady = hasChoice && agreedTerms;
+
+  if (fingerprintBtn) fingerprintBtn.disabled = !isReady;
+
+  if (!hasChoice) {
+    fpLabel.textContent = "Pick a main option (or write your idea) first 🔒";
+  } else if (!agreedTerms) {
+    fpLabel.textContent = "Agree to both Terms & Conditions above to unlock 📜";
+  } else {
+    fpLabel.textContent = "Hold finger here for 1.5s to seal with a kiss 💋";
+  }
+}
+
+// =========================================================================
+// HOLD FINGERPRINT TO SEAL WITH A KISS (1.5s Press & Hold + Vibration)
+// =========================================================================
+const CIRCUMFERENCE = 263.89;
+const HOLD_DURATION = 1500;
+let holdStartTime = null;
+let holdAnimFrame = null;
+let vibeInterval = null;
+
+function startHold(e) {
+  if (e) e.preventDefault();
+  if (!fingerprintBtn || fingerprintBtn.disabled || isSubmitting) return;
+
+  fingerprintBtn.classList.add("holding");
+  fpLabel.textContent = "Keep holding... sealing with a kiss 💋";
+  holdStartTime = performance.now();
+
+  if (navigator.vibrate) {
+    navigator.vibrate(30);
+    vibeInterval = setInterval(() => {
+      if (navigator.vibrate) navigator.vibrate(25);
+    }, 320);
+  }
+
+  function step(now) {
+    const elapsed = now - holdStartTime;
+    const progress = Math.min(elapsed / HOLD_DURATION, 1);
+    const offset = CIRCUMFERENCE * (1 - progress);
+    if (ringFill) ringFill.style.strokeDashoffset = offset;
+
+    if (progress < 1) {
+      holdAnimFrame = requestAnimationFrame(step);
+    } else {
+      completeKissSeal();
+    }
+  }
+  holdAnimFrame = requestAnimationFrame(step);
+}
+
+function cancelHold() {
+  if (isSubmitting) return;
+  if (holdAnimFrame) {
+    cancelAnimationFrame(holdAnimFrame);
+    holdAnimFrame = null;
+  }
+  if (vibeInterval) {
+    clearInterval(vibeInterval);
+    vibeInterval = null;
+  }
+  if (fingerprintBtn) fingerprintBtn.classList.remove("holding");
+  if (ringFill) ringFill.style.strokeDashoffset = CIRCUMFERENCE;
+  updateSubmitState();
+}
+
+function completeKissSeal() {
+  if (isSubmitting) return;
+  isSubmitting = true;
+  if (vibeInterval) clearInterval(vibeInterval);
+
+  if (navigator.vibrate) navigator.vibrate([80, 40, 120]);
+  if (fpIcon) fpIcon.textContent = "💖";
+  fpLabel.textContent = "Sealed! 💋";
+
+  launchSparkleBurst();
+  if (lockinModal) lockinModal.classList.remove("hidden");
+
+  if (WEB3FORMS_ACCESS_KEY && WEB3FORMS_ACCESS_KEY.trim().length > 0) {
+    const payload = {
+      access_key: WEB3FORMS_ACCESS_KEY.trim(),
+      subject: "💋 She Sealed Your Saturday Lunch Date!",
+      from_name: "Saturday Date Website",
+      "Date Choice": selectedPlan.value || "Not specified",
+      "Food & Vibe": selectedCraving.value || "Not specified",
+      "Pickup Time": selectedTime.value || "11:00 AM",
+      "VIP Perk Claimed": selectedPerk.value || "None selected",
+      "Cuteness Meter": selectedCuteness.value,
+      "Terms Agreed": "No 'thaklo' + Kisses whenever you want",
+      "Her Note": suggestion.value.trim() || "None"
+    };
+
+    fetch("https://api.web3forms.com/submit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify(payload)
+    }).catch(() => {});
+  }
+
+  setTimeout(() => {
+    showConfirmationPass();
+  }, 1550);
+}
+
+if (fingerprintBtn) {
+  fingerprintBtn.addEventListener("touchstart", startHold, { passive: false });
+  fingerprintBtn.addEventListener("mousedown", startHold);
+
+  fingerprintBtn.addEventListener("touchend", cancelHold);
+  fingerprintBtn.addEventListener("touchcancel", cancelHold);
+  fingerprintBtn.addEventListener("mouseup", cancelHold);
+  fingerprintBtn.addEventListener("mouseleave", cancelHold);
+}
+
+// =========================================================================
+// SHOW PERMANENT OFFICIAL SATURDAY PASS + WHATSAPP SHARE
+// =========================================================================
 function showConfirmationPass() {
   const plan = selectedPlan.value || "Saturday Lunch Adventure";
   const craving = selectedCraving.value;
   const time = selectedTime.value || "11:00 AM";
   const perk = selectedPerk.value;
+  const cute = selectedCuteness.value;
   const note = suggestion.value.trim();
 
   document.getElementById("val-plan").textContent = plan;
   document.getElementById("val-time").textContent = time;
+  document.getElementById("val-cute").textContent = cute;
 
   if (craving) {
     document.getElementById("row-craving").classList.remove("hidden");
@@ -399,12 +575,14 @@ function showConfirmationPass() {
   }
 
   const lines = [
-    "🎟️ *OFFICIAL SATURDAY LUNCH PASS* 💗",
+    "💋 *OFFICIAL SATURDAY LUNCH PASS (SEALED)* 💗",
     `• *Plan:* ${plan}`,
     craving ? `• *Food & Vibe:* ${craving}` : null,
     `• *Pickup Time:* ${time}`,
     perk ? `• *VIP Perk Claimed:* ${perk}` : null,
-    note ? `• *Special Request:* "${note}"` : null
+    `• *Cuteness Meter:* ${cute}`,
+    note ? `• *Special Request:* "${note}"` : null,
+    "• *Signed:* No 'thaklo' & unlimited kisses agreed ✅"
   ].filter(Boolean);
 
   formattedPassMessage = lines.join("\n");
@@ -416,7 +594,6 @@ function showConfirmationPass() {
   launchSideCannons();
 }
 
-// Reliable WhatsApp Button Click Handler (Works on Android, iPhone & Desktop)
 if (whatsappShareBtn) {
   whatsappShareBtn.addEventListener("click", () => {
     const encoded = encodeURIComponent(formattedPassMessage);
@@ -428,7 +605,6 @@ if (whatsappShareBtn) {
   });
 }
 
-// One-Tap Copy Pass Text Fallback
 if (copyPassBtn) {
   copyPassBtn.addEventListener("click", () => {
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -440,41 +616,5 @@ if (copyPassBtn) {
         }, 2500);
       });
     }
-  });
-}
-
-// Lock In Form Submit: Effect 2 (Sparkle Burst) + Optional Email Notification
-if (dateForm) {
-  dateForm.addEventListener("submit", (e) => {
-    e.preventDefault();
-    if (isSubmitting) return;
-    isSubmitting = true;
-
-    if (navigator.vibrate) navigator.vibrate([50, 40, 80]);
-    launchSparkleBurst();
-    if (lockinModal) lockinModal.classList.remove("hidden");
-
-    if (WEB3FORMS_ACCESS_KEY && WEB3FORMS_ACCESS_KEY.trim().length > 0) {
-      const payload = {
-        access_key: WEB3FORMS_ACCESS_KEY.trim(),
-        subject: "💗 She Locked In Your Saturday Lunch Date!",
-        from_name: "Saturday Date Website",
-        "Date Choice": selectedPlan.value || "Not specified",
-        "Food & Vibe": selectedCraving.value || "Not specified",
-        "Pickup Time": selectedTime.value || "11:00 AM",
-        "VIP Perk Claimed": selectedPerk.value || "None selected",
-        "Her Note": suggestion.value.trim() || "None"
-      };
-
-      fetch("https://api.web3forms.com/submit", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "Accept": "application/json" },
-        body: JSON.stringify(payload)
-      }).catch(() => {});
-    }
-
-    setTimeout(() => {
-      showConfirmationPass();
-    }, 1550);
   });
 }

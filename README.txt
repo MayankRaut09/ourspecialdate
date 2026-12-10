@@ -1,13 +1,13 @@
-SATURDAY LUNCH DATE WEBSITE (V5 — FIXED JS & VECTOR EFFECTS) 💗
+SATURDAY LUNCH DATE WEBSITE (V6 — INTERACTIVE EDITION) 💗
 
-WHAT WAS FIXED IN V5
-1. Fixed the SyntaxError in `script.js` that broke all animations and buttons in v4.
-2. Upgraded all 3 visual effects to crisp vector canvas drawings (works on every mobile and desktop browser):
-   - Tapping YES: Floating Pink Hearts & Rose Petals rising upward.
-   - Tapping Lock In: Golden 5-Point Starlight Burst around the popup modal.
-   - Official Saturday Pass: Twin Side Confetti & Heart Cannons.
-3. Fixed WhatsApp Sharing: Uses `https://wa.me/?text=...` triggered directly via `window.location.href` (never blocked by mobile pop-up blockers), plus a "Copy Pass Text 📋" button right underneath.
+WHAT'S NEW IN V6
+1. "How Cute Am I Feeling Today?" Slider: Interactive slider with live emoji reactions, funny captions, and a mini sparkle trail as she drags it—plus it displays on her final pass and WhatsApp message.
+2. Mandatory Terms & Conditions Checkboxes:
+   - "I promise not to say 'thaklo' 😅"
+   - "I accept that you get to kiss me whenever you want 😘"
+3. Hold-to-Seal With a Kiss Button: Once she picks a plan and checks both boxes, she holds her finger on the circular kiss seal for 1.5 seconds while the pink ring fills up and her phone vibrates—stamping "SEALED 💋" onto her final Saturday Lunch Pass.
+4. Pre-configured with your 12-digit WhatsApp number ("919103339391") and cache-busted (?v=6) so mobile browsers load updates immediately.
 
 HOW TO UPDATE ON GITHUB PAGES
-1. Replace `index.html`, `style.css`, and `script.js` in your GitHub repo with these 3 files.
-2. Push via GitHub Desktop and wait ~30 seconds for GitHub Pages to update.
+1. Replace `index.html`, `style.css`, and `script.js` in your GitHub repo (`ourspecialdate` / `Date`) with these 3 files.
+2. Push via GitHub Desktop and wait ~30 seconds for GitHub Pages to redeploy.

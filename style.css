@@ -31,13 +31,13 @@ h2 { font:600 22px "Playfair Display",serif; line-height:1.4; margin:24px 0 22px
 .button-area { min-height:64px; display:flex; justify-content:center; align-items:center; gap:14px; position:relative; }
 button { font:700 14px "DM Sans",sans-serif; cursor:pointer; border:0; transition:transform .18s, box-shadow .18s, background-color .18s, border-color .18s; }
 button:focus-visible, textarea:focus-visible, input:focus-visible { outline:3px solid #eaa1b5; outline-offset:3px; }
-.yes-button,.submit-button { background:var(--pink); color:white; padding:15px 24px; border-radius:999px; box-shadow:0 7px 18px #e9789840; }
-.yes-button:hover,.submit-button:hover { transform:translateY(-2px); box-shadow:0 10px 22px #e9789855; }
+.yes-button { background:var(--pink); color:white; padding:15px 24px; border-radius:999px; box-shadow:0 7px 18px #e9789840; }
+.yes-button:hover { transform:translateY(-2px); box-shadow:0 10px 22px #e9789855; }
 .no-button {
   background:#f4edf0; color:#8a7180; border-radius:999px; padding:13px 21px;
   touch-action: manipulation; user-select: none; -webkit-user-select: none;
 }
-.hint { color:#b18c9a; font-size:12px; margin-top:16px; margin-bottom:0; }
+.hint { color:#b18c9a; font-size:12px; margin-top:14px; margin-bottom:0; }
 .hidden { display:none !important; }
 
 .section-label {
@@ -94,12 +94,192 @@ button:focus-visible, textarea:focus-visible, input:focus-visible { outline:3px 
   background:#ffeef3; border-style:solid; border-color:var(--pink); color:#9c4561;
 }
 
+/* How Cute Am I Feeling Today Slider */
+.cute-meter-box {
+  background: #fff9fb;
+  border: 1.5px solid #f1d6df;
+  border-radius: 18px;
+  padding: 14px 16px;
+  text-align: left;
+}
+.cute-meter-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.cute-emoji {
+  font-size: 26px;
+  transition: transform .15s;
+}
+.cute-percent {
+  background: #ffeef3;
+  color: #9c4561;
+  font-weight: 700;
+  font-size: 13px;
+  padding: 4px 11px;
+  border-radius: 999px;
+}
+input[type="range"]#cute-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 8px;
+  background: linear-gradient(90deg, #ffd6e0 0%, #e97898 100%);
+  border-radius: 999px;
+  outline: none;
+}
+input[type="range"]#cute-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid var(--pink);
+  box-shadow: 0 3px 10px rgba(233, 120, 152, 0.4);
+  cursor: pointer;
+}
+input[type="range"]#cute-slider::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid var(--pink);
+  box-shadow: 0 3px 10px rgba(233, 120, 152, 0.4);
+  cursor: pointer;
+}
+.cute-caption {
+  margin: 9px 0 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #7a5665;
+}
+
 textarea {
   width:100%; resize:vertical; border:1.5px solid #efd8e0; border-radius:14px;
   padding:12px 13px; font:13.5px "DM Sans",sans-serif; color:var(--ink); background:#fffafb;
 }
-.submit-button { margin-top:18px; width:100%; font-size:15px; }
-.submit-button:disabled { opacity:.45; cursor:not-allowed; transform:none; box-shadow:none; }
+
+/* Fake Terms & Conditions Checkboxes */
+.terms-box {
+  background: #fff9fb;
+  border: 1.5px solid #f1d6df;
+  border-radius: 16px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: left;
+}
+.term-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #503642;
+  cursor: pointer;
+  user-select: none;
+}
+.term-item input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  border: 2px solid #e97898;
+  border-radius: 6px;
+  background: #fff;
+  display: grid;
+  place-content: center;
+  cursor: pointer;
+}
+.term-item input[type="checkbox"]:checked {
+  background: var(--pink);
+}
+.term-item input[type="checkbox"]:checked::after {
+  content: "✓";
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* Hold Fingerprint to Seal With a Kiss */
+.seal-section {
+  margin-top: 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.fingerprint-btn {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: #fff0f4;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 26px rgba(233, 120, 152, 0.28);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.fingerprint-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+.fingerprint-btn.holding {
+  transform: scale(0.95);
+  box-shadow: 0 0 0 8px rgba(233, 120, 152, 0.18);
+}
+.progress-ring {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+}
+.ring-bg {
+  fill: none;
+  stroke: #f6dce4;
+  stroke-width: 5;
+}
+.ring-fill {
+  fill: none;
+  stroke: var(--pink);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-dasharray: 263.89;
+  stroke-dashoffset: 263.89;
+}
+.fp-inner {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ff758f, #e97898);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 2px 6px rgba(255,255,255,0.4);
+}
+.fp-icon {
+  font-size: 32px;
+  transition: transform .15s;
+}
+.fingerprint-btn.holding .fp-icon {
+  transform: scale(1.22);
+}
+.fp-label {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #9c4561;
+}
 
 /* Lock-in Popup Modal */
 .modal-backdrop {
@@ -178,6 +358,22 @@ textarea {
   padding: 20px 18px;
   text-align: left;
   position: relative;
+  overflow: hidden;
+}
+.kiss-stamp {
+  position: absolute;
+  top: 44px;
+  right: 14px;
+  border: 2.5px solid rgba(233, 120, 152, 0.45);
+  color: rgba(233, 120, 152, 0.65);
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 1.2px;
+  text-align: center;
+  padding: 5px 9px;
+  border-radius: 10px;
+  transform: rotate(12deg);
+  pointer-events: none;
 }
 .ticket-header {
   display: flex;
@@ -207,6 +403,14 @@ textarea {
 .ticket-row strong {
   color: #6f3c50;
   font-size: 15px;
+}
+.ticket-terms-badge {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed #f1d6df;
+  font-size: 12px;
+  font-weight: 600;
+  color: #9c4561;
 }
 
 .share-actions {

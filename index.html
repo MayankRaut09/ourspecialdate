@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=6" />
 </head>
 <body>
   <div class="hearts" aria-hidden="true">♡　♥　♡　　♥　♡</div>
@@ -16,9 +16,9 @@
   <!-- POPUP MODAL WHEN LOCKING IN DATE -->
   <div class="modal-backdrop hidden" id="lockin-modal" role="dialog" aria-modal="true">
     <div class="modal-card">
-      <div class="modal-emoji">💌✨</div>
-      <h3>Locking It In...</h3>
-      <p>Saving your Saturday lunch plan right now... get ready for the best date! 💗</p>
+      <div class="modal-emoji">💋✨</div>
+      <h3>Sealed With a Kiss!</h3>
+      <p>Locking in your Saturday lunch plan right now... get ready for the best date! 💗</p>
       <div class="modal-loader"><span></span></div>
     </div>
   </div>
@@ -50,6 +50,7 @@
         <input type="hidden" id="selected-craving" name="food-vibe" value="" />
         <input type="hidden" id="selected-time" name="pickup-time" value="11:00 AM" />
         <input type="hidden" id="selected-perk" name="vip-perk" value="" />
+        <input type="hidden" id="selected-cuteness" name="cuteness-level" value="100% — Main character energy ✨" />
 
         <!-- Step 1: Main Plan -->
         <p class="section-label">1. Where are we heading? ✨</p>
@@ -96,12 +97,47 @@
           <button type="button" class="perk-btn" data-value="Personal Photographer + Shopping Bag Holder 📸🛍️">📸 Personal photographer &amp; bag holder</button>
         </div>
 
-        <!-- Step 5: Custom Note -->
-        <label class="section-label" for="suggestion">5. Any specific place or wish? 💌</label>
+        <!-- Step 5: How Cute Am I Feeling Today? Slider -->
+        <p class="section-label">5. How cute am I feeling today? 🪞</p>
+        <div class="cute-meter-box">
+          <div class="cute-meter-top">
+            <span class="cute-emoji" id="cute-emoji">🥰</span>
+            <span class="cute-percent" id="cute-percent">100%</span>
+          </div>
+          <input type="range" id="cute-slider" min="0" max="100" value="100" />
+          <p class="cute-caption" id="cute-caption">Main character energy — dangerously cute today ✨</p>
+        </div>
+
+        <!-- Step 6: Custom Note -->
+        <label class="section-label" for="suggestion">6. Any specific place or wish? 💌</label>
         <textarea id="suggestion" name="her-suggestion" rows="2" placeholder="Specific mall, lunch spot, or secret idea..."></textarea>
 
-        <button class="submit-button" type="submit" id="submit-button" disabled>Lock in our date 💗</button>
-        <p class="hint" id="selection-hint">Pick a main option (or write your idea) to unlock!</p>
+        <!-- Step 7: Official Terms & Conditions -->
+        <p class="section-label">7. Mandatory Date Terms &amp; Conditions 📜</p>
+        <div class="terms-box">
+          <label class="term-item">
+            <input type="checkbox" id="term-thaklo" />
+            <span>I promise not to say <strong>"thaklo"</strong> 😅</span>
+          </label>
+          <label class="term-item">
+            <input type="checkbox" id="term-kiss" />
+            <span>I accept that you get to <strong>kiss me whenever you want</strong> 😘</span>
+          </label>
+        </div>
+
+        <!-- Step 8: Hold Fingerprint to Seal With a Kiss -->
+        <div class="seal-section">
+          <button type="button" class="fingerprint-btn" id="fingerprint-btn" disabled aria-label="Hold finger to seal with a kiss">
+            <svg class="progress-ring" width="96" height="96" viewBox="0 0 96 96">
+              <circle class="ring-bg" cx="48" cy="48" r="42" />
+              <circle class="ring-fill" id="ring-fill" cx="48" cy="48" r="42" />
+            </svg>
+            <div class="fp-inner">
+              <span class="fp-icon" id="fp-icon">💋</span>
+            </div>
+          </button>
+          <p class="fp-label" id="fp-label">Complete steps above to unlock kiss seal 🔒</p>
+        </div>
       </form>
     </section>
 
@@ -109,9 +145,10 @@
     <section id="success-screen" class="hidden">
       <p class="eyebrow">OFFICIAL SATURDAY PASS</p>
       <h1>It's a Date! <span>♡</span></h1>
-      <p class="intro">Your lunch date plan is officially locked in! Tap below to send it to me on WhatsApp 📸</p>
+      <p class="intro">Sealed with a kiss! Tap below to send your pass to me on WhatsApp 📸</p>
 
       <div class="ticket">
+        <div class="kiss-stamp" aria-hidden="true">SEALED<br>💋</div>
         <div class="ticket-header">
           <span>ADMIT TWO 💗</span>
           <span>SATURDAY LUNCH</span>
@@ -132,9 +169,16 @@
           <span>VIP Perk Claimed</span>
           <strong id="val-perk"></strong>
         </div>
+        <div class="ticket-row" id="row-cute">
+          <span>Cuteness Meter</span>
+          <strong id="val-cute">100% — Main character energy ✨</strong>
+        </div>
         <div class="ticket-row hidden" id="row-note">
           <span>Special Request</span>
           <strong id="val-note"></strong>
+        </div>
+        <div class="ticket-terms-badge">
+          ✅ No "thaklo" rule &amp; unlimited kisses agreed!
         </div>
       </div>
 
@@ -151,6 +195,6 @@
   </main>
 
   <footer>made with a little extra love ♡</footer>
-  <script src="script.js"></script>
+  <script src="script.js?v=6"></script>
 </body>
 </html>
