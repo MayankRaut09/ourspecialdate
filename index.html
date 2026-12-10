@@ -11,13 +11,27 @@
 </head>
 <body>
   <div class="hearts" aria-hidden="true">♡　♥　♡　　♥　♡</div>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- POPUP MODAL WHEN LOCKING IN DATE -->
+  <div class="modal-backdrop hidden" id="lockin-modal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-emoji">💌✨</div>
+      <h3>It's Officially Locked In!</h3>
+      <p>Sending your Saturday lunch plan straight to me right now... get ready for the best date! 💗</p>
+      <div class="modal-loader"><span></span></div>
+    </div>
+  </div>
+
   <main class="card">
     <div class="tiny-heart">♥</div>
+
+    <!-- SCREEN 1: THE QUESTION -->
     <section id="question-screen">
       <p class="eyebrow">A VERY IMPORTANT QUESTION</p>
       <h1>Hey, cutie! <span>♡</span></h1>
-      <p class="intro">I was thinking... I would really love to spend some time with you.</p>
-      <h2>Will you go on a date with me this Saturday?</h2>
+      <p class="intro">I was thinking... I would really love to spend Saturday together.</p>
+      <h2>Will you go on a lunch date with me this Saturday?</h2>
       <div class="button-area" id="button-area">
         <button class="yes-button" id="yes-button">YES, obviously! 💗</button>
         <button class="no-button" id="no-button">No 🙃</button>
@@ -25,30 +39,76 @@
       <p class="hint" id="hint">Choose wisely... hehe.</p>
     </section>
 
+    <!-- SCREEN 2: DATE PLANNER -->
     <section id="planner-screen" class="hidden">
       <p class="eyebrow">YAY! I KNEW IT 🥹</p>
       <h1>It's a date! <span>♥</span></h1>
-      <p class="intro">Okay, now you get to pick our little adventure.</p>
-      <form name="date-plan" method="POST" data-netlify="true" netlify-honeypot="bot-field" action="/success.html">
+      <p class="intro">Okay, now you get to build our Saturday lunch adventure.</p>
+
+      <form name="date-plan" method="POST" data-netlify="true" netlify-honeypot="bot-field" action="/success.html" id="date-form">
         <input type="hidden" name="form-name" value="date-plan" />
         <p class="hidden"><label>Don't fill this out: <input name="bot-field" /></label></p>
         <input type="hidden" name="answer" value="YES" />
         <input type="hidden" id="selected-plan" name="date-choice" value="" />
+        <input type="hidden" id="selected-craving" name="food-vibe" value="" />
+        <input type="hidden" id="selected-time" name="pickup-time" value="11:00 AM" />
+        <input type="hidden" id="selected-perk" name="vip-perk" value="" />
+
+        <!-- Step 1: Main Plan -->
+        <p class="section-label">1. Where are we heading? ✨</p>
         <div class="choices">
-          <button type="button" class="choice" data-choice="Mall date 🛍️">
-            <span class="choice-emoji">🛍️</span><strong>Mall date</strong><small>Walk around, eat something yummy & chill.</small>
+          <button type="button" class="choice" data-choice="Mall Date (Shopping + Lunch) 🛍️">
+            <span class="choice-emoji">🛍️</span>
+            <strong>Mall date</strong>
+            <small>Shopping together &amp; a proper lunch session.</small>
           </button>
-          <button type="button" class="choice" data-choice="Somewhere else 🌆">
-            <span class="choice-emoji">🌆</span><strong>Somewhere else</strong><small>Let's find a different place together.</small>
+          <button type="button" class="choice" data-choice="Somewhere Else (Surprise Spot) 🌆">
+            <span class="choice-emoji">🌆</span>
+            <strong>Somewhere else</strong>
+            <small>Let's explore a completely different spot together.</small>
           </button>
         </div>
-        <label class="suggestion-label" for="suggestion">Or do you have another idea? 💌</label>
-        <textarea id="suggestion" name="her-suggestion" rows="3" placeholder="Tell me what you have in mind..."></textarea>
-        <button class="submit-button" type="submit" id="submit-button" disabled>Send my choice 💗</button>
-        <p class="hint" id="selection-hint">Pick an option or write your own idea.</p>
+
+        <!-- Step 2: Craving / Vibe Pills (Multi-select!) -->
+        <p class="section-label">2. Food &amp; vibe mood? <span class="sub-tag">(pick as many as you want!)</span> 🍽️</p>
+        <div class="pill-group" id="craving-pills">
+          <button type="button" class="pill" data-value="Proper Lunch 🍝">Proper Lunch 🍝</button>
+          <button type="button" class="pill" data-value="Sweet Treats &amp; Dessert 🍨">Sweet Treats 🍨</button>
+          <button type="button" class="pill" data-value="Coffee &amp; Chill ☕">Coffee &amp; Chill ☕</button>
+          <button type="button" class="pill" data-value="Snacks &amp; Bites 🥟">Snacks &amp; Bites 🥟</button>
+          <button type="button" class="pill" data-value="Arcade / Games + Lunch 🎮">Games + Lunch 🎮</button>
+        </div>
+
+        <!-- Step 3: Morning / Lunch Pickup Time -->
+        <p class="section-label">3. When should I pick you up? 🛵</p>
+        <div class="pill-group" id="time-pills">
+          <button type="button" class="pill" data-value="10:00 AM">10:00 AM</button>
+          <button type="button" class="pill selected" data-value="11:00 AM">11:00 AM</button>
+          <button type="button" class="pill" data-value="12:00 PM">12:00 PM</button>
+          <button type="button" class="pill" data-value="You decide! 🕒" id="custom-time-btn">You decide! ✍️</button>
+        </div>
+        <div class="custom-time-wrap hidden" id="custom-time-wrap">
+          <input type="text" id="custom-time-input" placeholder="Write your preferred time (e.g. 11:30 AM, after 12...)" />
+        </div>
+
+        <!-- Step 4: VIP Date Coupon -->
+        <p class="section-label">4. Claim one free VIP date perk 🎟️</p>
+        <div class="perk-box" id="perk-pills">
+          <button type="button" class="perk-btn" data-value="Unlimited Forehead Kisses 😘">😘 Unlimited forehead kisses</button>
+          <button type="button" class="perk-btn" data-value="Full Princess Treatment 👑">👑 Princess treatment</button>
+          <button type="button" class="perk-btn" data-value="Personal Photographer + Shopping Bag Holder 📸🛍️">📸 Personal photographer &amp; bag holder</button>
+        </div>
+
+        <!-- Step 5: Custom Note -->
+        <label class="section-label" for="suggestion">5. Any specific place or wish? 💌</label>
+        <textarea id="suggestion" name="her-suggestion" rows="2" placeholder="Specific mall, lunch spot, or secret idea..."></textarea>
+
+        <button class="submit-button" type="submit" id="submit-button" disabled>Lock in our date 💗</button>
+        <p class="hint" id="selection-hint">Pick a main option (or write your idea) to unlock!</p>
       </form>
     </section>
   </main>
+
   <footer>made with a little extra love ♡</footer>
   <script src="script.js"></script>
 </body>

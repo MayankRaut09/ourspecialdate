@@ -1,3 +1,82 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>It's a date! 💗</title><link rel="stylesheet" href="style.css"></head>
-<body><main class="card"><div class="tiny-heart">♥</div><p class="eyebrow">MESSAGE DELIVERED</p><h1>Yay! <span>♡</span></h1><h2>Your date idea is on its way to me.</h2><p class="intro">Can't wait to spend Saturday with you. 💗</p></main><footer>made with a little extra love ♡</footer></body></html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>It's a date! 💗</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="hearts" aria-hidden="true">♡　♥　♡　　♥　♡</div>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <main class="card">
+    <div class="tiny-heart">♥</div>
+    <p class="eyebrow">OFFICIAL SATURDAY PASS</p>
+    <h1>It's a Date! <span>♡</span></h1>
+    <p class="intro">Your lunch date plan has been sent straight to me. Screenshot your pass below! 📸</p>
+
+    <div class="ticket">
+      <div class="ticket-header">
+        <span>ADMIT TWO 💗</span>
+        <span>SATURDAY LUNCH</span>
+      </div>
+      <div class="ticket-row" id="row-plan">
+        <span>The Plan</span>
+        <strong id="val-plan">Saturday Lunch Adventure</strong>
+      </div>
+      <div class="ticket-row hidden" id="row-craving">
+        <span>Food &amp; Vibe</span>
+        <strong id="val-craving"></strong>
+      </div>
+      <div class="ticket-row" id="row-time">
+        <span>Pickup Time</span>
+        <strong id="val-time">11:00 AM</strong>
+      </div>
+      <div class="ticket-row hidden" id="row-perk">
+        <span>VIP Perk Claimed</span>
+        <strong id="val-perk"></strong>
+      </div>
+      <div class="ticket-row hidden" id="row-note">
+        <span>Special Request</span>
+        <strong id="val-note"></strong>
+      </div>
+    </div>
+
+    <p class="hint">Can't wait to spend Saturday with you. 💗</p>
+  </main>
+
+  <footer>made with a little extra love ♡</footer>
+  <script src="script.js"></script>
+  <script>
+    window.addEventListener("DOMContentLoaded", () => {
+      if (typeof launchConfetti === "function") launchConfetti();
+
+      const plan = sessionStorage.getItem("dateChoice");
+      const craving = sessionStorage.getItem("dateCraving");
+      const time = sessionStorage.getItem("dateTime");
+      const perk = sessionStorage.getItem("datePerk");
+      const note = sessionStorage.getItem("dateSuggestion");
+
+      if (plan) document.getElementById("val-plan").textContent = plan;
+      if (time) document.getElementById("val-time").textContent = time;
+
+      if (craving) {
+        document.getElementById("row-craving").classList.remove("hidden");
+        document.getElementById("val-craving").textContent = craving;
+      }
+      if (perk) {
+        document.getElementById("row-perk").classList.remove("hidden");
+        document.getElementById("val-perk").textContent = perk;
+      }
+      if (note) {
+        document.getElementById("row-note").classList.remove("hidden");
+        document.getElementById("val-note").textContent = `"${note}"`;
+      }
+    });
+  </script>
+</body>
+</html>
