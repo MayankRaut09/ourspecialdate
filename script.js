@@ -1,6 +1,7 @@
 const card = document.querySelector(".card");
 const questionScreen = document.getElementById("question-screen");
 const plannerScreen = document.getElementById("planner-screen");
+const successScreen = document.getElementById("success-screen");
 const yesButton = document.getElementById("yes-button");
 const noButton = document.getElementById("no-button");
 const hint = document.getElementById("hint");
@@ -228,25 +229,63 @@ function updateSubmit() {
     : "Pick a main option (or write your idea) to unlock!";
 }
 
-// Pop up celebration modal + confetti when locking in date, then submit to Netlify
+// Populate and show the permanent confirmation pass in-place (works both locally AND on Netlify!)
+function showConfirmationPass() {
+  const plan = selectedPlan.value;
+  const craving = selectedCraving.value;
+  const time = selectedTime.value;
+  const perk = selectedPerk.value;
+  const note = suggestion.value.trim();
+
+  document.getElementById("val-plan").textContent = plan || "Saturday Lunch Adventure";
+  document.getElementById("val-time").textContent = time || "11:00 AM";
+
+  if (craving) {
+    document.getElementById("row-craving").classList.remove("hidden");
+    document.getElementById("val-craving").textContent = craving;
+  }
+  if (perk) {
+    document.getElementById("row-perk").classList.remove("hidden");
+    document.getElementById("val-perk").textContent = perk;
+  }
+  if (note) {
+    document.getElementById("row-note").classList.remove("hidden");
+    document.getElementById("val-note").textContent = `"${note}"`;
+  }
+
+  if (lockinModal) lockinModal.classList.add("hidden");
+  plannerScreen.classList.add("hidden");
+  successScreen.classList.remove("hidden");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  launchConfetti();
+}
+
+// Submit to Netlify silently via fetch (if hosted over http/https), then reveal permanent Date Pass
 if (dateForm) {
   dateForm.addEventListener("submit", (e) => {
-    if (isSubmitting) return;
     e.preventDefault();
+    if (isSubmitting) return;
     isSubmitting = true;
-
-    sessionStorage.setItem("dateChoice", selectedPlan.value);
-    sessionStorage.setItem("dateCraving", selectedCraving.value);
-    sessionStorage.setItem("dateTime", selectedTime.value);
-    sessionStorage.setItem("datePerk", selectedPerk.value);
-    sessionStorage.setItem("dateSuggestion", suggestion.value.trim());
 
     if (navigator.vibrate) navigator.vibrate([50, 40, 80]);
     launchConfetti();
     if (lockinModal) lockinModal.classList.remove("hidden");
 
+    // Send data to Netlify Forms in the background when hosted online
+    if (window.location.protocol.startsWith("http")) {
+      const formData = new FormData(dateForm);
+      fetch("/", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams(formData).toString()
+      }).catch(() => {
+        // Silently ignore if offline/local preview
+      });
+    }
+
+    // After the 1.5s progress bar finishes, show the permanent confirmation screen
     setTimeout(() => {
-      dateForm.submit();
+      showConfirmationPass();
     }, 1550);
   });
 }

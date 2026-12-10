@@ -166,7 +166,10 @@ textarea {
   to { transform: translateX(0); }
 }
 
-/* Ticket Styling for success.html */
+/* Ticket Styling for Confirmation Screen */
+#success-screen {
+  animation: popIn .35s ease-out;
+}
 .ticket {
   margin: 22px auto 14px;
   background: #fff9fb;
