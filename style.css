@@ -6,7 +6,7 @@ body {
   background:radial-gradient(circle at 15% 15%,#ffe0e9 0,transparent 30%),radial-gradient(circle at 85% 80%,#f9d8e3 0,transparent 28%),#fff8fa;
   overflow-x:hidden;
 }
-#confetti-canvas {
+#fx-canvas {
   position: fixed;
   top: 0;
   left: 0;
@@ -171,7 +171,7 @@ textarea {
   animation: popIn .35s ease-out;
 }
 .ticket {
-  margin: 22px auto 14px;
+  margin: 22px auto 16px;
   background: #fff9fb;
   border: 2px dashed #eab8c7;
   border-radius: 20px;
@@ -207,6 +207,23 @@ textarea {
 .ticket-row strong {
   color: #6f3c50;
   font-size: 15px;
+}
+
+.whatsapp-button {
+  display: inline-block;
+  width: 100%;
+  background: #25D366;
+  color: #fff;
+  text-decoration: none;
+  font: 700 14.5px "DM Sans", sans-serif;
+  padding: 14px 20px;
+  border-radius: 999px;
+  box-shadow: 0 7px 18px rgba(37, 211, 102, 0.28);
+  transition: transform .18s, box-shadow .18s;
+}
+.whatsapp-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgba(37, 211, 102, 0.38);
 }
 
 footer { color:#bd91a0; font-size:11px; margin-top:18px; }

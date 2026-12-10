@@ -11,7 +11,7 @@
 </head>
 <body>
   <div class="hearts" aria-hidden="true">♡　♥　♡　　♥　♡</div>
-  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+  <canvas id="fx-canvas" aria-hidden="true"></canvas>
 
   <!-- POPUP MODAL WHEN LOCKING IN DATE -->
   <div class="modal-backdrop hidden" id="lockin-modal" role="dialog" aria-modal="true">
@@ -45,10 +45,7 @@
       <h1>It's a date! <span>♥</span></h1>
       <p class="intro">Okay, now you get to build our Saturday lunch adventure.</p>
 
-      <form name="date-plan" method="POST" data-netlify="true" netlify-honeypot="bot-field" id="date-form">
-        <input type="hidden" name="form-name" value="date-plan" />
-        <p class="hidden"><label>Don't fill this out: <input name="bot-field" /></label></p>
-        <input type="hidden" name="answer" value="YES" />
+      <form id="date-form">
         <input type="hidden" id="selected-plan" name="date-choice" value="" />
         <input type="hidden" id="selected-craving" name="food-vibe" value="" />
         <input type="hidden" id="selected-time" name="pickup-time" value="11:00 AM" />
@@ -108,11 +105,11 @@
       </form>
     </section>
 
-    <!-- SCREEN 3: PERMANENT CONFIRMATION PASS (NO PAGE REDIRECT NEEDED!) -->
+    <!-- SCREEN 3: PERMANENT CONFIRMATION PASS -->
     <section id="success-screen" class="hidden">
       <p class="eyebrow">OFFICIAL SATURDAY PASS</p>
       <h1>It's a Date! <span>♡</span></h1>
-      <p class="intro">Your lunch date plan is officially locked in! Screenshot your pass below and send it to me 📸</p>
+      <p class="intro">Your lunch date plan is officially locked in! Send me your pass or screenshot it below 📸</p>
 
       <div class="ticket">
         <div class="ticket-header">
@@ -141,6 +138,9 @@
         </div>
       </div>
 
+      <a class="whatsapp-button" id="whatsapp-share" href="#" target="_blank" rel="noopener">
+        Send Pass to Me on WhatsApp 💬
+      </a>
       <p class="hint">Can't wait to spend Saturday with you. 💗</p>
     </section>
   </main>

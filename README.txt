@@ -1,18 +1,14 @@
-SATURDAY LUNCH DATE WEBSITE 💗
+SATURDAY LUNCH DATE WEBSITE (V4) 💗
 
-WHAT'S INCLUDED
-- Single-page seamless experience (works both locally when double-clicking index.html AND when hosted on Netlify—no broken redirects!).
-- Mobile-first runaway "No" button that shrinks, vibrates (on Android), and disappears cleanly once she clicks "YES".
-- Pink hearts & confetti burst on YES, on Lock-in popup, and when her permanent Saturday Lunch Pass appears.
-- Interactive Saturday Lunch Date Builder:
-  1. Mall Date (Shopping + Lunch) vs. Somewhere Else
-  2. Multi-select Food & Vibe tags (Proper Lunch, Sweet Treats, Coffee & Chill, Snacks & Bites, Games + Lunch)
-  3. Morning/Lunch Pickup Time selector (10:00 AM, 11:00 AM, 12:00 PM, or "You decide!" with a custom time box)
-  4. Claimable VIP Date Perk coupon (Unlimited forehead kisses, Princess treatment, Personal photographer & bag holder)
-  5. Custom note box
-- Celebration popup modal followed by the permanent "Admit Two — Saturday Lunch" Date Pass + background Netlify Forms submission.
+WHAT'S NEW IN V4
+1. Three Distinct Visual Effects (no repetition!):
+   - Tapping YES: Floating Hearts & Rose Petals rising from the bottom of the screen.
+   - Tapping Lock In: Golden Starlight & Sparkle Burst around the confirmation modal.
+   - Final Saturday Pass: Twin Side Confetti Cannons from both edges of the screen.
+2. Two Ways to Get Notified on GitHub Pages (100% Free):
+   - One-Tap WhatsApp Button: Added right below her Official Saturday Pass so she can send all her choices directly to your WhatsApp chat in one tap. (Optional: add your phone number in `YOUR_WHATSAPP_NUMBER` at the top of `script.js`.)
+   - Silent Email Notification (Optional): Get a free key at https://web3forms.com and paste it into `WEB3FORMS_ACCESS_KEY` at the top of `script.js` to receive her selections straight in your email inbox automatically.
 
-PUBLISH WITH NETLIFY
-1. Extract this ZIP.
-2. Push the files to your GitHub repo (or drag the "saturday-date" folder onto https://app.netlify.com/drop).
-3. In your Netlify dashboard > Forms, verify form detection is enabled so you receive all her selections.
+HOW TO UPDATE ON GITHUB PAGES
+1. Replace `index.html`, `style.css`, and `script.js` in your GitHub repo (`ourspecialdate` / `Date`) with these 3 files.
+2. Commit & push via GitHub Desktop—GitHub Pages will update your live link automatically in ~30 seconds.
