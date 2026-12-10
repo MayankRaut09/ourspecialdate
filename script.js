@@ -9,6 +9,8 @@ const WEB3FORMS_ACCESS_KEY = "";
 // so clicking the WhatsApp button opens directly into your chat! Leave "" to let her pick your contact.
 const YOUR_WHATSAPP_NUMBER = "";
 
+const canvas = document.getElementById("fx-canvas");
+const ctx = canvas ? canvas.getContext("2d") : null;
 const card = document.querySelector(".card");
 const questionScreen = document.getElementById("question-screen");
 const plannerScreen = document.getElementById("planner-screen");
@@ -28,10 +30,13 @@ const submitButton = document.getElementById("submit-button");
 const selectionHint = document.getElementById("selection-hint");
 const dateForm = document.getElementById("date-form");
 const lockinModal = document.getElementById("lockin-modal");
-const whatsappShare = document.getElementById("whatsapp-share");
+const whatsappShareBtn = document.getElementById("whatsapp-share");
+const copyPassBtn = document.getElementById("copy-pass");
+const shareFeedback = document.getElementById("share-feedback");
 
 let dodgeCount = 0;
 let isSubmitting = false;
+let formattedPassMessage = "";
 
 const dodgeMessages = [
   "Hehe, that button seems a little shy. Try again! 💗",
@@ -42,21 +47,62 @@ const dodgeMessages = [
 ];
 
 // =========================================================================
-// THREE DISTINCT VISUAL EFFECTS (One for each stage!)
+// CANVAS RESIZE & THREE CRISP VECTOR VISUAL EFFECTS
 // =========================================================================
+function resizeCanvas() {
+  if (!canvas) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = window.innerWidth * dpr;
+  canvas.height = window.innerHeight * dpr;
+  if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+resizeCanvas();
+window.addEventListener("resize", resizeCanvas);
+
 let activeParticles = [];
 let animFrameId = null;
 
+function drawHeart(c, size, color) {
+  c.fillStyle = color;
+  c.beginPath();
+  const s = size * 0.5;
+  c.moveTo(0, s * 0.4);
+  c.bezierCurveTo(-s, -s * 0.4, -s * 1.4, s * 0.6, 0, s * 1.5);
+  c.bezierCurveTo(s * 1.4, s * 0.6, s, -s * 0.4, 0, s * 0.4);
+  c.fill();
+}
+
+function drawPetal(c, size, color) {
+  c.fillStyle = color;
+  c.beginPath();
+  c.ellipse(0, 0, size * 0.42, size * 0.75, 0, 0, Math.PI * 2);
+  c.fill();
+}
+
+function drawStar(c, radius, color) {
+  c.fillStyle = color;
+  c.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const r = i % 2 === 0 ? radius : radius * 0.42;
+    const angle = (Math.PI * i) / 5 - Math.PI / 2;
+    const x = Math.cos(angle) * r;
+    const y = Math.sin(angle) * r;
+    if (i === 0) c.moveTo(x, y);
+    else c.lineTo(x, y);
+  }
+  c.closePath();
+  c.fill();
+}
+
 function runCanvasLoop() {
-  const canvas = document.getElementById("fx-canvas");
-  if (!canvas) return;
-  const ctx = canvas.getContext("2d");
-  canvas.width = window.innerWidth;
-  canvas.height = window.innerHeight;
+  if (!canvas || !ctx) return;
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  ctx.clearRect(0, 0, w, h);
 
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-  activeParticles = activeParticles.filter(p => p.alpha > 0 && p.y > -60 && p.y < canvas.height + 80);
+  activeParticles = activeParticles.filter(
+    p => p.alpha > 0.01 && p.y > -80 && p.y < h + 100 && p.x > -80 && p.x < w + 80
+  );
 
   activeParticles.forEach(p => {
     p.x += p.vx + Math.sin(p.wobble) * (p.sway || 0);
@@ -71,14 +117,15 @@ function runCanvasLoop() {
     ctx.translate(p.x, p.y);
     ctx.rotate((p.rotation * Math.PI) / 180);
 
-    if (p.symbol) {
-      ctx.font = `${p.size}px sans-serif`;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(p.symbol, 0, 0);
+    if (p.shape === "heart") {
+      drawHeart(ctx, p.size, p.color);
+    } else if (p.shape === "petal") {
+      drawPetal(ctx, p.size, p.color);
+    } else if (p.shape === "star") {
+      drawStar(ctx, p.size * 0.65, p.color);
     } else {
       ctx.fillStyle = p.color;
-      ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+      ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size * 0.52);
     }
     ctx.restore();
   });
@@ -86,36 +133,39 @@ function runCanvasLoop() {
   if (activeParticles.length > 0) {
     animFrameId = requestAnimationFrame(runCanvasLoop);
   } else {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.clearRect(0, 0, w, h);
     animFrameId = null;
   }
 }
 
 function startAnimation() {
-  if (!animFrameId) runCanvasLoop();
+  if (!animFrameId) {
+    animFrameId = requestAnimationFrame(runCanvasLoop);
+  }
 }
 
-// EFFECT 1 (When tapping YES): Floating Hearts & Rose Petals Rising Upward
+// EFFECT 1 (When tapping YES): Floating Pink Hearts & Rose Petals Rising Upward
 function launchFloatingHearts() {
   const w = window.innerWidth;
   const h = window.innerHeight;
-  const symbols = ["💗", "💖", "🌸", "💕", "🌺", "♥"];
+  const colors = ["#ff4d6d", "#ff758f", "#e97898", "#ffb3c6", "#f72585"];
 
-  for (let i = 0; i < 42; i++) {
+  for (let i = 0; i < 55; i++) {
     activeParticles.push({
       x: Math.random() * w,
-      y: h + 10 + Math.random() * 80,
-      vx: (Math.random() - 0.5) * 1.4,
-      vy: -(2.4 + Math.random() * 3.2),
+      y: h + 15 + Math.random() * 120,
+      vx: (Math.random() - 0.5) * 1.2,
+      vy: -(2.6 + Math.random() * 3.4),
       gravity: -0.015,
-      sway: 1.2 + Math.random() * 1.5,
+      sway: 1.4 + Math.random() * 1.6,
       wobble: Math.random() * Math.PI * 2,
-      size: 16 + Math.random() * 14,
-      symbol: symbols[Math.floor(Math.random() * symbols.length)],
-      rotation: (Math.random() - 0.5) * 30,
-      vRot: (Math.random() - 0.5) * 2.5,
+      size: 14 + Math.random() * 14,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      shape: i % 3 === 0 ? "petal" : "heart",
+      rotation: (Math.random() - 0.5) * 35,
+      vRot: (Math.random() - 0.5) * 3,
       alpha: 1,
-      decay: 0.007 + Math.random() * 0.004
+      decay: 0.006 + Math.random() * 0.004
     });
   }
   startAnimation();
@@ -125,25 +175,26 @@ function launchFloatingHearts() {
 function launchSparkleBurst() {
   const cx = window.innerWidth / 2;
   const cy = window.innerHeight / 2;
-  const symbols = ["✨", "⭐", "💫", "🌟", "💛"];
+  const colors = ["#ffd166", "#ffb703", "#ffe066", "#ff8fab", "#ffffff"];
 
-  for (let i = 0; i < 48; i++) {
-    const angle = (Math.PI * 2 * i) / 48 + (Math.random() - 0.5) * 0.2;
-    const speed = 4 + Math.random() * 9;
+  for (let i = 0; i < 60; i++) {
+    const angle = (Math.PI * 2 * i) / 60 + (Math.random() - 0.5) * 0.25;
+    const speed = 3.5 + Math.random() * 9.5;
     activeParticles.push({
       x: cx,
       y: cy,
       vx: Math.cos(angle) * speed,
       vy: Math.sin(angle) * speed,
-      gravity: 0.08,
+      gravity: 0.06,
       sway: 0,
       wobble: 0,
-      size: 13 + Math.random() * 13,
-      symbol: symbols[Math.floor(Math.random() * symbols.length)],
+      size: 12 + Math.random() * 14,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      shape: "star",
       rotation: Math.random() * 360,
-      vRot: (Math.random() - 0.5) * 12,
+      vRot: (Math.random() - 0.5) * 14,
       alpha: 1,
-      decay: 0.016
+      decay: 0.014
     });
   }
   startAnimation();
@@ -153,28 +204,28 @@ function launchSparkleBurst() {
 function launchSideCannons() {
   const w = window.innerWidth;
   const h = window.innerHeight;
-  const colors = ["#e97898", "#ffb3c6", "#ff758f", "#ffd166", "#a2d2ff", "#cdb4db"];
+  const colors = ["#e97898", "#ff4d6d", "#ffd166", "#06d6a0", "#4cc9f0", "#b5179e"];
 
   for (let side = 0; side < 2; side++) {
-    const startX = side === 0 ? 0 : w;
+    const startX = side === 0 ? 10 : w - 10;
     const dir = side === 0 ? 1 : -1;
 
-    for (let i = 0; i < 40; i++) {
+    for (let i = 0; i < 50; i++) {
       activeParticles.push({
         x: startX,
         y: h * 0.65,
-        vx: dir * (5 + Math.random() * 10),
-        vy: -(7 + Math.random() * 10),
-        gravity: 0.34,
-        sway: 0.6,
+        vx: dir * (4.5 + Math.random() * 10),
+        vy: -(7.5 + Math.random() * 10.5),
+        gravity: 0.32,
+        sway: 0.8,
         wobble: Math.random() * 6,
-        size: 9 + Math.random() * 7,
+        size: 10 + Math.random() * 8,
         color: colors[Math.floor(Math.random() * colors.length)],
-        symbol: Math.random() > 0.8 ? "🎉" : null,
+        shape: i % 4 === 0 ? "heart" : "confetti",
         rotation: Math.random() * 360,
-        vRot: (Math.random() - 0.5) * 14,
+        vRot: (Math.random() - 0.5) * 16,
         alpha: 1,
-        decay: 0.011
+        decay: 0.009
       });
     }
   }
@@ -347,7 +398,6 @@ function showConfirmationPass() {
     document.getElementById("val-note").textContent = `"${note}"`;
   }
 
-  // Build pre-filled WhatsApp message so she can send it in one tap
   const lines = [
     "🎟️ *OFFICIAL SATURDAY LUNCH PASS* 💗",
     `• *Plan:* ${plan}`,
@@ -357,18 +407,40 @@ function showConfirmationPass() {
     note ? `• *Special Request:* "${note}"` : null
   ].filter(Boolean);
 
-  const encodedMsg = encodeURIComponent(lines.join("\n"));
-  if (whatsappShare) {
-    whatsappShare.href = YOUR_WHATSAPP_NUMBER
-      ? `https://wa.me/${YOUR_WHATSAPP_NUMBER}?text=${encodedMsg}`
-      : `https://api.whatsapp.com/send?text=${encodedMsg}`;
-  }
+  formattedPassMessage = lines.join("\n");
 
   if (lockinModal) lockinModal.classList.add("hidden");
   plannerScreen.classList.add("hidden");
   successScreen.classList.remove("hidden");
   window.scrollTo({ top: 0, behavior: "smooth" });
   launchSideCannons();
+}
+
+// Reliable WhatsApp Button Click Handler (Works on Android, iPhone & Desktop)
+if (whatsappShareBtn) {
+  whatsappShareBtn.addEventListener("click", () => {
+    const encoded = encodeURIComponent(formattedPassMessage);
+    const cleanPhone = (YOUR_WHATSAPP_NUMBER || "").replace(/\D/g, "");
+    const url = cleanPhone
+      ? `https://wa.me/${cleanPhone}?text=${encoded}`
+      : `https://wa.me/?text=${encoded}`;
+    window.location.href = url;
+  });
+}
+
+// One-Tap Copy Pass Text Fallback
+if (copyPassBtn) {
+  copyPassBtn.addEventListener("click", () => {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(formattedPassMessage).then(() => {
+        copyPassBtn.textContent = "Copied! Paste in WhatsApp ✅";
+        if (shareFeedback) shareFeedback.textContent = "Pass copied to clipboard! Paste it in our chat 💗";
+        setTimeout(() => {
+          copyPassBtn.textContent = "Copy Pass Text 📋";
+        }, 2500);
+      });
+    }
+  });
 }
 
 // Lock In Form Submit: Effect 2 (Sparkle Burst) + Optional Email Notification
@@ -382,7 +454,6 @@ if (dateForm) {
     launchSparkleBurst();
     if (lockinModal) lockinModal.classList.remove("hidden");
 
-    // Silent email delivery via Web3Forms if access key is configured
     if (WEB3FORMS_ACCESS_KEY && WEB3FORMS_ACCESS_KEY.trim().length > 0) {
       const payload = {
         access_key: WEB3FORMS_ACCESS_KEY.trim(),
