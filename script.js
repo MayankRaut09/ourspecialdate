@@ -36,7 +36,6 @@ const fingerprintBtn = document.getElementById("fingerprint-btn");
 const ringFill = document.getElementById("ring-fill");
 const fpIcon = document.getElementById("fp-icon");
 const fpLabel = document.getElementById("fp-label");
-const dateForm = document.getElementById("date-form");
 const lockinModal = document.getElementById("lockin-modal");
 const whatsappShareBtn = document.getElementById("whatsapp-share");
 const copyPassBtn = document.getElementById("copy-pass");
@@ -396,7 +395,7 @@ document.querySelectorAll("#perk-pills .perk-btn").forEach(btn => {
 });
 
 // =========================================================================
-// HOW CUTE AM I FEELING TODAY? SLIDER
+// HOW CUTE AM I FEELING TODAY? SLIDER (No vibration, reliable emoji update)
 // =========================================================================
 const cuteTiers = [
   { max: 20, emoji: "😴", label: "Just woke up & still cute" },
@@ -406,19 +405,34 @@ const cuteTiers = [
   { max: 100, emoji: "🥰", label: "Main character energy — dangerously cute today ✨" }
 ];
 
-if (cuteSlider) {
-  cuteSlider.addEventListener("input", () => {
-    const val = parseInt(cuteSlider.value, 10);
-    const tier = cuteTiers.find(t => val <= t.max) || cuteTiers[cuteTiers.length - 1];
-    cuteEmoji.textContent = tier.emoji;
-    cutePercent.textContent = `${val}%`;
-    cuteCaption.textContent = tier.label;
-    selectedCuteness.value = `${val}% — ${tier.label}`;
+let lastTierEmoji = "🥰";
 
-    const rect = cuteSlider.getBoundingClientRect();
-    const thumbX = rect.left + (rect.width * val) / 100;
-    spawnMiniSparkle(thumbX, rect.top);
-  });
+function handleCuteSliderUpdate() {
+  if (!cuteSlider) return;
+  const val = Number(cuteSlider.value);
+  const tier = cuteTiers.find(t => val <= t.max) || cuteTiers[cuteTiers.length - 1];
+
+  if (cuteEmoji) {
+    cuteEmoji.textContent = tier.emoji;
+    if (tier.emoji !== lastTierEmoji) {
+      lastTierEmoji = tier.emoji;
+      cuteEmoji.classList.remove("pop");
+      void cuteEmoji.offsetWidth;
+      cuteEmoji.classList.add("pop");
+    }
+  }
+  if (cutePercent) cutePercent.textContent = `${val}%`;
+  if (cuteCaption) cuteCaption.textContent = tier.label;
+  if (selectedCuteness) selectedCuteness.value = `${val}% — ${tier.label}`;
+
+  const rect = cuteSlider.getBoundingClientRect();
+  const thumbX = rect.left + (rect.width * val) / 100;
+  spawnMiniSparkle(thumbX, rect.top);
+}
+
+if (cuteSlider) {
+  cuteSlider.addEventListener("input", handleCuteSliderUpdate);
+  cuteSlider.addEventListener("change", handleCuteSliderUpdate);
 }
 
 // =========================================================================
@@ -428,17 +442,25 @@ suggestion.addEventListener("input", updateSubmitState);
 if (termThaklo) termThaklo.addEventListener("change", updateSubmitState);
 if (termKiss) termKiss.addEventListener("change", updateSubmitState);
 
-function updateSubmitState() {
+function isSealUnlocked() {
   const hasChoice = selectedPlan.value.trim().length > 0 || suggestion.value.trim().length > 0;
-  const agreedTerms = termThaklo && termThaklo.checked && termKiss && termKiss.checked;
-  const isReady = hasChoice && agreedTerms;
+  const agreedTerms = Boolean(termThaklo && termThaklo.checked && termKiss && termKiss.checked);
+  return { hasChoice, agreedTerms, ready: hasChoice && agreedTerms };
+}
 
-  if (fingerprintBtn) fingerprintBtn.disabled = !isReady;
+function updateSubmitState() {
+  const { hasChoice, agreedTerms, ready } = isSealUnlocked();
 
-  if (!hasChoice) {
-    fpLabel.textContent = "Pick a main option (or write your idea) first 🔒";
+  if (fingerprintBtn) {
+    fingerprintBtn.classList.toggle("is-locked", !ready);
+  }
+
+  if (!hasChoice && !agreedTerms) {
+    fpLabel.textContent = "Pick a place & check both terms above to unlock 🔒";
+  } else if (!hasChoice) {
+    fpLabel.textContent = "Pick Mall date or Somewhere else at the top first 🔒";
   } else if (!agreedTerms) {
-    fpLabel.textContent = "Agree to both Terms & Conditions above to unlock 📜";
+    fpLabel.textContent = "Check both Terms & Conditions above to unlock 📜";
   } else {
     fpLabel.textContent = "Hold finger here for 1.5s to seal with a kiss 💋";
   }
@@ -453,20 +475,39 @@ let holdStartTime = null;
 let holdAnimFrame = null;
 let vibeInterval = null;
 
+function triggerShortVibrate(pattern) {
+  try {
+    if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+      navigator.vibrate(pattern);
+    }
+  } catch (err) {
+    // Ignore on browsers that block vibrate
+  }
+}
+
 function startHold(e) {
-  if (e) e.preventDefault();
-  if (!fingerprintBtn || fingerprintBtn.disabled || isSubmitting) return;
+  if (e && e.cancelable) e.preventDefault();
+  if (!fingerprintBtn || isSubmitting) return;
+
+  const { ready } = isSealUnlocked();
+  if (!ready) {
+    updateSubmitState();
+    triggerShortVibrate([40, 40, 40]);
+    fingerprintBtn.classList.remove("shake");
+    void fingerprintBtn.offsetWidth;
+    fingerprintBtn.classList.add("shake");
+    return;
+  }
 
   fingerprintBtn.classList.add("holding");
   fpLabel.textContent = "Keep holding... sealing with a kiss 💋";
   holdStartTime = performance.now();
 
-  if (navigator.vibrate) {
-    navigator.vibrate(30);
-    vibeInterval = setInterval(() => {
-      if (navigator.vibrate) navigator.vibrate(25);
-    }, 320);
-  }
+  // Haptic heartbeat pulse while holding on Android phones
+  triggerShortVibrate(45);
+  vibeInterval = setInterval(() => {
+    triggerShortVibrate(35);
+  }, 260);
 
   function step(now) {
     const elapsed = now - holdStartTime;
@@ -493,6 +534,7 @@ function cancelHold() {
     clearInterval(vibeInterval);
     vibeInterval = null;
   }
+  triggerShortVibrate(0);
   if (fingerprintBtn) fingerprintBtn.classList.remove("holding");
   if (ringFill) ringFill.style.strokeDashoffset = CIRCUMFERENCE;
   updateSubmitState();
@@ -501,9 +543,12 @@ function cancelHold() {
 function completeKissSeal() {
   if (isSubmitting) return;
   isSubmitting = true;
-  if (vibeInterval) clearInterval(vibeInterval);
+  if (vibeInterval) {
+    clearInterval(vibeInterval);
+    vibeInterval = null;
+  }
 
-  if (navigator.vibrate) navigator.vibrate([80, 40, 120]);
+  triggerShortVibrate([100, 50, 150]);
   if (fpIcon) fpIcon.textContent = "💖";
   fpLabel.textContent = "Sealed! 💋";
 

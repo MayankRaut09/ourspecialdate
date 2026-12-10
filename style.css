@@ -106,11 +106,16 @@ button:focus-visible, textarea:focus-visible, input:focus-visible { outline:3px 
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 8px;
+  margin-bottom: 10px;
 }
 .cute-emoji {
-  font-size: 26px;
-  transition: transform .15s;
+  font-size: 32px;
+  line-height: 1;
+  display: inline-block;
+  transition: transform .15s ease-out;
+}
+.cute-emoji.pop {
+  transform: scale(1.25);
 }
 .cute-percent {
   background: #ffeef3;
@@ -124,33 +129,34 @@ input[type="range"]#cute-slider {
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
-  height: 8px;
+  height: 10px;
   background: linear-gradient(90deg, #ffd6e0 0%, #e97898 100%);
   border-radius: 999px;
   outline: none;
+  cursor: pointer;
 }
 input[type="range"]#cute-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 24px;
-  height: 24px;
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
   background: #fff;
   border: 3px solid var(--pink);
-  box-shadow: 0 3px 10px rgba(233, 120, 152, 0.4);
+  box-shadow: 0 3px 10px rgba(233, 120, 152, 0.45);
   cursor: pointer;
 }
 input[type="range"]#cute-slider::-moz-range-thumb {
-  width: 24px;
-  height: 24px;
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
   background: #fff;
   border: 3px solid var(--pink);
-  box-shadow: 0 3px 10px rgba(233, 120, 152, 0.4);
+  box-shadow: 0 3px 10px rgba(233, 120, 152, 0.45);
   cursor: pointer;
 }
 .cute-caption {
-  margin: 9px 0 0;
+  margin: 10px 0 0;
   font-size: 12.5px;
   font-weight: 600;
   color: #7a5665;
@@ -224,25 +230,28 @@ textarea {
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 10px 26px rgba(233, 120, 152, 0.28);
+  box-shadow: 0 10px 26px rgba(233, 120, 152, 0.32);
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
 }
-.fingerprint-btn:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
+.fingerprint-btn.is-locked {
+  opacity: 0.5;
   box-shadow: none;
+}
+.fingerprint-btn.shake {
+  animation: shakeHorizontal 0.35s ease-in-out;
 }
 .fingerprint-btn.holding {
   transform: scale(0.95);
-  box-shadow: 0 0 0 8px rgba(233, 120, 152, 0.18);
+  box-shadow: 0 0 0 10px rgba(233, 120, 152, 0.22);
 }
 .progress-ring {
   position: absolute;
   inset: 0;
   transform: rotate(-90deg);
+  pointer-events: none;
 }
 .ring-bg {
   fill: none;
@@ -266,19 +275,27 @@ textarea {
   align-items: center;
   justify-content: center;
   box-shadow: inset 0 2px 6px rgba(255,255,255,0.4);
+  pointer-events: none;
 }
 .fp-icon {
   font-size: 32px;
   transition: transform .15s;
 }
 .fingerprint-btn.holding .fp-icon {
-  transform: scale(1.22);
+  transform: scale(1.24);
 }
 .fp-label {
   margin: 2px 0 0;
   font-size: 12.5px;
   font-weight: 700;
   color: #9c4561;
+}
+
+@keyframes shakeHorizontal {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  50% { transform: translateX(6px); }
+  75% { transform: translateX(-4px); }
 }
 
 /* Lock-in Popup Modal */

@@ -1,13 +1,6 @@
-SATURDAY LUNCH DATE WEBSITE (V6 — INTERACTIVE EDITION) 💗
+SATURDAY LUNCH DATE WEBSITE (V7) 💗
 
-WHAT'S NEW IN V6
-1. "How Cute Am I Feeling Today?" Slider: Interactive slider with live emoji reactions, funny captions, and a mini sparkle trail as she drags it—plus it displays on her final pass and WhatsApp message.
-2. Mandatory Terms & Conditions Checkboxes:
-   - "I promise not to say 'thaklo' 😅"
-   - "I accept that you get to kiss me whenever you want 😘"
-3. Hold-to-Seal With a Kiss Button: Once she picks a plan and checks both boxes, she holds her finger on the circular kiss seal for 1.5 seconds while the pink ring fills up and her phone vibrates—stamping "SEALED 💋" onto her final Saturday Lunch Pass.
-4. Pre-configured with your 12-digit WhatsApp number ("919103339391") and cache-busted (?v=6) so mobile browsers load updates immediately.
-
-HOW TO UPDATE ON GITHUB PAGES
-1. Replace `index.html`, `style.css`, and `script.js` in your GitHub repo (`ourspecialdate` / `Date`) with these 3 files.
-2. Push via GitHub Desktop and wait ~30 seconds for GitHub Pages to redeploy.
+WHAT WAS FIXED IN V7
+1. Cuteness Slider Emoji: Now updates smoothly across all 5 tiers (😴 -> 🥺 -> 😊 -> 💃 -> 🥰) with a pop animation as she drags it, with no vibration on the slider.
+2. Kiss Seal Button: Removed the HTML `disabled` attribute that blocked touch events on mobile browsers. If she hasn't picked a main option (Step 1) or checked both Terms & Conditions (Step 7), tapping the seal shakes it and tells her exactly what's missing; once ready, holding it for 1.5s triggers continuous haptic vibration pulses on Android and seals the pass.
+3. Bumped cache-buster to `?v=7` in `index.html`.
