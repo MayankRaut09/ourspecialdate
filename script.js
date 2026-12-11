@@ -6,7 +6,7 @@
 const WEB3FORMS_ACCESS_KEY = "";
 
 // Put your 12-digit WhatsApp number (91 + 10-digit number, e.g. "919103339391")
-const YOUR_WHATSAPP_NUMBER = "919103339391";
+const YOUR_WHATSAPP_NUMBER = "918104449391";
 
 const canvas = document.getElementById("fx-canvas");
 const ctx = canvas ? canvas.getContext("2d") : null;
